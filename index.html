@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ES Spring 2027 Calendar</title>
+<meta name="claude:search" content="A drag-and-drop event planner calendar from January to June 2027. Add events with a number of days, drag them onto a date and the following days fill in automatically.">
+<style>
+:root{color-scheme:light}
+:root{--bg:#f4f7fd;--card:#fff;--ink:#0d2352;--mute:#3d4763;--line:#dfe2e8;--off:#eceef2;--hol:#fde2e2;--ram:#e7f4ea;--acc:#0047b3;--warn:#8a4b00}
+
+
+:root[data-theme="light"]{--bg:#f4f7fd;--card:#fff;--ink:#0d2352;--mute:#3d4763;--line:#dfe2e8;--off:#eceef2;--hol:#fde2e2;--ram:#e7f4ea;--acc:#0047b3;--warn:#8a4b00}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,sans-serif}
+.app{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 6px)}
+.stripe{height:6px;background:linear-gradient(90deg,#006dff 0 25%,#f50606 0 50%,#f4cc48 0 75%,#ff7e16 0)}
+.brand{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.brand img{background:#fff;border-radius:8px;padding:4px;width:54px;height:auto}
+.brand h1{color:var(--acc)}
+.brand span{display:block;font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--mute)}
+.add button{background:#0057cc;border-color:#0057cc;color:#fff;font-weight:600}
+.month h2{color:var(--acc);border-bottom:2px solid #f4cc48;padding-bottom:4px}
+aside{background:var(--card);border-right:1px solid var(--line);overflow:auto;padding:14px}
+main{overflow:auto;padding:14px}
+h1{font-size:17px;margin:0 0 2px}
+.sub{color:var(--mute);font-size:13px;margin:0 0 12px}
+input::placeholder{color:var(--mute);opacity:1}
+input,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:6px;padding:6px 8px}
+button{cursor:pointer}
+.add{display:grid;grid-template-columns:1fr 62px auto;gap:6px;margin-bottom:12px}
+.add input{min-width:0;width:100%}
+.ev{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:8px;padding:8px;margin-bottom:8px}
+.ev.sel{outline:2px solid var(--acc)}
+.top{display:flex;gap:6px;align-items:center}
+.grip{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-size:18px;padding:0 4px;color:var(--mute)}
+.name{flex:1;min-width:0;border-color:transparent;font-weight:600;padding:3px 4px}
+.name:hover,.name:focus{border-color:var(--line)}
+.days{width:54px;padding:3px 6px}
+.meta{display:flex;justify-content:space-between;gap:6px;flex-wrap:wrap;margin-top:6px;font-size:13px;color:var(--mute);align-items:center}
+.meta label{display:flex;gap:4px;align-items:center}
+.meta button{font-size:13px;color:var(--ink);padding:2px 7px}
+.when{font-size:14px;font-weight:600;margin-top:4px}
+.warn{color:var(--warn);font-size:13px;margin-top:3px}
+.key{display:flex;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--mute);margin-bottom:10px}
+.key i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid var(--line);vertical-align:-2px;margin-right:4px}
+.months{display:grid;grid-template-columns:repeat(auto-fill,minmax(460px,1fr));gap:14px}
+.month{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+.month h2{font-size:15px;margin:0 0 8px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.dow{font-size:12px;font-weight:600;color:var(--mute);text-align:center}
+.day{min-height:78px;border:1px solid var(--line);border-radius:6px;padding:3px;overflow:hidden;font-size:13px}
+.day.we{background:var(--off)}
+.day.ram{background:var(--ram)}
+.day.hol{background:var(--hol)}
+.day.drop{outline:2px solid var(--acc);outline-offset:-2px}
+.n{font-weight:600}
+.note{color:var(--ink);font-size:11px;font-weight:500;line-height:1.2;overflow-wrap:anywhere}
+.chip{display:block;margin-top:2px;border-radius:4px;padding:1px 4px;background:var(--c);color:#fff;font-size:11.5px;font-weight:600;line-height:1.25;overflow-wrap:anywhere;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+.ghost{position:fixed;pointer-events:none;z-index:9;background:var(--acc);color:#fff;padding:4px 10px;border-radius:6px;font-size:12px}
+.status{font-size:13px;color:var(--mute);margin:8px 0}
+@media (max-width:760px){.app{display:block;height:auto}aside{border-right:0;border-bottom:1px solid var(--line);max-height:60vh}.months{grid-template-columns:1fr}}
+.group{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--acc);margin:12px 0 6px}
+.occ{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:13px;margin-top:4px}
+.occ button{padding:0 7px;font-size:14px}
+.ev .top .name{min-width:0;flex:1;font-size:14px}
+.ev .top .days{width:42px}
+</style>
+</head>
+<body>
+<div class="stripe"></div>
+<div class="app">
+<aside>
+  <div class="brand"><img src="data:image/png;base64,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" alt="Entrepreneurs' Society logo"><div><h1>ES Spring 2027</h1><span>Entrepreneurs' Society · AUC</span></div></div>
+  <p class="sub">Set the days, then drag ⠿ onto a date. On a phone: tap ⠿, then tap a date.</p>
+  <form class="add" id="add">
+    <input id="newName" placeholder="New event" aria-label="New event name">
+    <input id="newDays" type="number" min="1" max="60" value="1" aria-label="Number of days">
+    <label style="display:flex;gap:4px;align-items:center;font-size:13px;grid-column:1/-1"><input type="checkbox" id="newRepeat" style="width:auto"> Repeats</label><button>Add</button>
+  </form>
+  <div class="status" id="status">Loading…</div>
+  <div id="list"></div>
+</aside>
+<main>
+  <div class="key">
+    <span><i style="background:var(--hol)"></i>AUC holiday</span>
+    <span><i style="background:var(--ram)"></i>Ramadan (approx.)</span>
+    <span><i style="background:var(--off)"></i>Fri / Sat</span>
+    <span>Dates from the AUC calendar (5 Aug 2026), subject to change.</span>
+  </div>
+  <div class="months" id="months"></div>
+</main>
+</div>
+<script>
+const COLORS=['#0057cc','#b91c1c','#9a4700','#0d2e6b','#337944','#b50634','#8a6d00','#2c61bd'];
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const parse=s=>{const [y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const nice=s=>parse(s).toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'});
+function range(a,b){const out=[];for(let d=parse(a);iso(d)<=b;d.setDate(d.getDate()+1))out.push(iso(d));return out}
+
+const HOL={}, NOTE={};
+function hol(a,b,label){range(a,b).forEach(k=>HOL[k]=label)}
+hol('2027-01-01','2027-01-01','New Year');
+hol('2027-01-07','2027-01-07','Christmas (East)');
+hol('2027-01-19','2027-01-19','Epiphany');
+hol('2027-01-28','2027-01-28','National holiday');
+hol('2027-03-09','2027-03-12','Eid al-Fitr');
+hol('2027-03-28','2027-03-28','Easter (West)');
+hol('2027-04-25','2027-04-28','Spring break');
+hol('2027-04-29','2027-04-29','Spring break');
+hol('2027-05-01','2027-05-01','Labor Day');
+hol('2027-05-02','2027-05-02','Easter (East)');
+hol('2027-05-03','2027-05-03','Sham El Nessim');
+hol('2027-05-16','2027-05-20','Eid al-Adha');
+Object.assign(NOTE,{'2027-01-03':'Winter classes start','2027-01-24':'Winter classes end','2027-01-31':'Spring classes start','2027-02-04':'Drop/add ends','2027-02-08':'Ramadan starts','2027-03-20':'Make-up class','2027-05-27':'Classes end','2027-05-28':'Study day','2027-05-29':'Study day','2027-05-30':'Finals start','2027-06-05':'Finals end','2027-06-17':'Grad day','2027-06-19':'UG grad day'});
+const RAM=new Set(range('2027-02-08','2027-03-08'));
+const END='2027-06-30';
+
+let events=[], store=null, selected=null, selOcc=null, drag=null;
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
+const off=k=>{const w=parse(k).getDay();return w===5||w===6||!!HOL[k]};
+
+const startsOf=ev=>ev.starts||(ev.start?[ev.start]:[]);
+function datesFrom(ev,start){
+  const out=[], n=Math.max(1,Math.min(60,ev.days|0)), d=parse(start);
+  for(let i=0;i<400&&out.length<n;i++,d.setDate(d.getDate()+1)){
+    const k=iso(d);
+    if(!ev.skip||!off(k))out.push(k);
+  }
+  return out;
+}
+const datesOf=ev=>startsOf(ev).flatMap(s=>datesFrom(ev,s));
+function warnings(ev,dates){
+  const w=[];
+  if(!dates.length)return w;
+  if(new Set(dates).size<dates.length)w.push('Two of its dates overlap');
+  const has=(a,b)=>dates.some(k=>k>=a&&k<=b);
+  if(!ev.skip&&dates.some(off))w.push('Includes a weekend or holiday');
+  if(has('2027-05-23','2027-05-27'))w.push('Last week of classes (no events)');
+  if(has('2027-05-28','2027-06-05'))w.push('Study days or finals');
+  if(dates.some(k=>RAM.has(k)))w.push('In Ramadan');
+  const clash=events.filter(o=>o.id!==ev.id&&datesOf(o).some(k=>dates.includes(k))).map(o=>o.name);
+  if(clash.length)w.push('Same days as '+clash.join(', '));
+  return w;
+}
+
+function save(ev){render();store.put(ev).catch(fail)}
+function remove(id){events=events.filter(e=>e.id!==id);if(selected===id)selected=null;render();store.del(id).catch(fail)}
+function fail(){$('status').textContent='Not saved. Check your connection and try the change again.'}
+function create(name,days,repeat){
+  const ev={id:'e'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),name,days,repeat:!!repeat,skip:true,starts:[],color:events.length%COLORS.length,order:Date.now()};
+  events.push(ev);save(ev);
+}
+function setStarts(ev,list){ev.starts=[...new Set(list)].sort();delete ev.start;save(ev)}
+// occ = which placement to move; null = a new placement (one-time events just move).
+function place(id,key,occ){
+  const ev=events.find(e=>e.id===id);if(!ev)return;
+  if(ev.skip){const d=parse(key);while(off(iso(d)))d.setDate(d.getDate()+1);key=iso(d)}
+  let list=startsOf(ev).slice();
+  if(!ev.repeat)list=[key]; else if(occ==null)list.push(key); else list[occ]=key;
+  if(!ev.repeat||occ!=null)selected=null;
+  setStarts(ev,list);
+}
+
+function render(){
+  const byDay={};
+  events.sort((a,b)=>(a.order||0)-(b.order||0));
+  events.forEach(ev=>startsOf(ev).forEach((s,occ)=>datesFrom(ev,s).forEach((k,i,all)=>(byDay[k]=byDay[k]||[]).push({ev,i,n:all.length,occ}))));
+  renderList();
+  const root=$('months');root.textContent='';
+  for(let m=0;m<6;m++){
+    const first=new Date(2027,m,1), box=el('section','month');
+    box.append(el('h2',null,first.toLocaleDateString('en-GB',{month:'long',year:'numeric'})));
+    const g=el('div','grid');
+    ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].forEach(d=>g.append(el('div','dow',d)));
+    for(let i=0;i<first.getDay();i++)g.append(el('div'));
+    const len=new Date(2027,m+1,0).getDate();
+    for(let d=1;d<=len;d++){
+      const k=iso(new Date(2027,m,d)), w=parse(k).getDay();
+      const c=el('div','day'+(w>4?' we':'')+(RAM.has(k)?' ram':'')+(HOL[k]?' hol':''));
+      c.dataset.date=k;
+      c.append(el('div','n',d));
+      if(HOL[k]||NOTE[k])c.append(el('div','note',HOL[k]||NOTE[k]));
+      (byDay[k]||[]).forEach(({ev,i,n,occ})=>{
+        const chip=el('span','chip',ev.name+(n>1?' '+(i+1)+'/'+n:''));
+        chip.style.setProperty('--c',COLORS[ev.color%COLORS.length]);
+        chip.title=chip.textContent+' (drag to move)';
+        handle(chip,ev.id,i,occ);
+        c.append(chip);
+      });
+      g.append(c);
+    }
+    box.append(g);root.append(box);
+  }
+}
+
+function renderList(){
+  const list=$('list');
+  if(list.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'&&document.activeElement.type!=='checkbox')return;
+  list.textContent='';
+  const ordered=[...events.filter(e=>!e.repeat),...events.filter(e=>e.repeat)];
+  let group=null;
+  ordered.forEach(ev=>{
+    if(group!==!!ev.repeat){group=!!ev.repeat;list.append(el('div','group',group?'Repeats · drag as many times as you want':'One time · placed once'))}
+    const dates=datesOf(ev), card=el('div','ev'+(selected===ev.id?' sel':''));
+    card.style.setProperty('--c',COLORS[ev.color%COLORS.length]);
+    const top=el('div','top'), grip=el('span','grip','⠿');
+    grip.title='Drag onto a date';handle(grip,ev.id,0);
+    const name=el('input','name');name.value=ev.name;name.setAttribute('aria-label','Event name');
+    name.onchange=()=>{ev.name=name.value.trim()||ev.name;name.blur();save(ev)};
+    const days=el('input','days');days.type='number';days.min=1;days.max=60;days.value=ev.days;days.setAttribute('aria-label','Days');
+    days.onchange=()=>{ev.days=Math.max(1,Math.min(60,parseInt(days.value,10)||1));days.blur();save(ev)};
+    top.append(grip,name,days,el('span',null,'d'));
+    card.append(top);
+    const starts=startsOf(ev), span=s=>{const d=datesFrom(ev,s);return nice(d[0])+(d.length>1?' → '+nice(d[d.length-1]):'')+(d[d.length-1]>END?' (runs past June)':'')};
+    if(!starts.length)card.append(el('div','when','Not on the calendar yet'));
+    else if(!ev.repeat)card.append(el('div','when','✓ '+span(starts[0])));
+    else{
+      card.append(el('div','when','Placed '+starts.length+(starts.length>1?' times':' time')));
+      starts.forEach((s,occ)=>{
+        const row=el('div','occ',span(s)), x=el('button',null,'×');
+        x.title='Remove this date';x.setAttribute('aria-label','Remove '+nice(s));
+        x.onclick=()=>setStarts(ev,startsOf(ev).filter((_,j)=>j!==occ));
+        row.append(x);card.append(row);
+      });
+    }
+    warnings(ev,dates).forEach(t=>card.append(el('div','warn','⚠ '+t)));
+    const meta=el('div','meta'), lab=el('label'), cb=el('input');
+    cb.type='checkbox';cb.checked=!!ev.skip;
+    cb.onchange=()=>{ev.skip=cb.checked;cb.blur();save(ev)};
+    lab.append(cb,'Skip weekends/holidays');
+    const rlab=el('label'), rb=el('input');
+    rb.type='checkbox';rb.checked=!!ev.repeat;
+    rb.onchange=()=>{ev.repeat=rb.checked;rb.blur();setStarts(ev,ev.repeat?startsOf(ev):startsOf(ev).slice(0,1))};
+    if(ev.repeat&&startsOf(ev).length>1){rb.disabled=true;rlab.title='Remove the extra dates first'}
+    rlab.append(rb,'Repeats');
+    const btns=el('span');
+    const copy=el('button',null,'Copy');copy.onclick=()=>create(ev.name,ev.days,ev.repeat);
+    const clear=el('button',null,'Clear');clear.title='Take it off the calendar';clear.onclick=()=>setStarts(ev,[]);
+    const del=el('button',null,'Delete');
+    del.onclick=()=>{if(del.textContent==='Delete'){del.textContent='Sure?';setTimeout(()=>del.textContent='Delete',3000)}else remove(ev.id)};
+    btns.append(copy,' ');if(starts.length)btns.append(clear,' ');btns.append(del);
+    meta.append(lab,rlab,btns);card.append(meta);
+    list.append(card);
+  });
+  if(!events.length)list.append(el('div','sub','No events yet. Add one above.'));
+}
+
+function handle(node,id,offset,occ=null){
+  node.addEventListener('pointerdown',e=>{
+    if(e.button)return;
+    e.preventDefault();
+    drag={id,offset,occ,x:e.clientX,y:e.clientY,moved:false,ghost:null,over:null};
+  });
+}
+function targetDate(x,y){
+  const cell=document.elementFromPoint(x,y)?.closest('.day');
+  return cell||null;
+}
+// Dragging the 3rd day of an event keeps that day under the pointer.
+function startFor(key,offset,ev){
+  const d=parse(key);
+  for(let left=offset,i=0;left>0&&i<400;i++){d.setDate(d.getDate()-1);if(!ev.skip||!off(iso(d)))left--}
+  return iso(d);
+}
+addEventListener('pointermove',e=>{
+  if(!drag)return;
+  if(!drag.moved&&Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<5)return;
+  drag.moved=true;
+  if(!drag.ghost){drag.ghost=el('div','ghost',events.find(v=>v.id===drag.id)?.name);document.body.append(drag.ghost)}
+  drag.ghost.style.left=e.clientX+12+'px';drag.ghost.style.top=e.clientY+12+'px';
+  drag.over?.classList.remove('drop');
+  drag.over=targetDate(e.clientX,e.clientY);
+  drag.over?.classList.add('drop');
+  const main=document.querySelector('main');
+  if(e.clientY>innerHeight-50)main.scrollTop+=18; else if(e.clientY<50)main.scrollTop-=18;
+});
+addEventListener('pointerup',e=>{
+  if(!drag)return;
+  const d=drag;drag=null;d.ghost?.remove();d.over?.classList.remove('drop');
+  if(!d.moved){const same=selected===d.id&&selOcc===d.occ;selected=same?null:d.id;selOcc=d.occ;render();return}
+  const cell=targetDate(e.clientX,e.clientY), ev=events.find(v=>v.id===d.id);
+  if(cell&&ev)place(d.id,startFor(cell.dataset.date,d.offset,ev),d.occ);
+});
+addEventListener('pointercancel',()=>{drag?.ghost?.remove();drag?.over?.classList.remove('drop');drag=null});
+$('months').addEventListener('click',e=>{
+  const cell=e.target.closest('.day');
+  if(cell&&selected&&!e.target.closest('.chip'))place(selected,cell.dataset.date,selOcc);
+});
+$('add').addEventListener('submit',e=>{
+  e.preventDefault();
+  const name=$('newName').value.trim();
+  if(!name||!store){$('newName').focus();return}
+  create(name,Math.max(1,parseInt($('newDays').value,10)||1),$('newRepeat').checked);
+  $('newRepeat').checked=false;
+  $('newName').value='';$('newDays').value=1;
+});
+window.claude?.hot?.snapshot(()=>({n:$('newName').value,d:$('newDays').value}));
+const restore=h=>{if(h?.n)$('newName').value=h.n;if(h?.d)$('newDays').value=h.d};
+window.claude?.hot?.ready?window.claude.hot.ready(restore):restore(window.claude?.hot?.data);
+
+const DEFAULTS=[['recruitment','Recruitment',0,false],['iftar','Alumni Iftar',4,false],['made-in-egypt','Made in Egypt',1,false],['competition','Startup Competition',3,false],['trivia','Trivia',2,false],['education','Education session',7,true],['talk','Talk',5,true],['panel','Panel',6,true],['founder-circle','Founder circle',4,true]]
+  .map(([id,name,color,repeat],i)=>({id,name,color,repeat,days:1,skip:true,starts:[],order:i+1}));
+function localStore(){
+  const KEY='es-spring-2027-calendar';
+  try{events=JSON.parse(localStorage.getItem(KEY))||[]}catch{events=[]}
+  if(!events.length)events=DEFAULTS.map(e=>({...e,starts:[]}));
+  const write=async()=>localStorage.setItem(KEY,JSON.stringify(events));
+  $('status').textContent='Saved in this browser only.';
+  return {put:write,del:write};
+}
+async function start(){
+  render();
+  const db=window.claude?.use?await window.claude.use('db'):null;
+  if(!db){store=localStore();render();return}
+  const col=db.collection('events');
+  const queue={};
+  const chain=(id,fn)=>queue[id]=(queue[id]||Promise.resolve()).catch(()=>{}).then(fn);
+  store={
+    put:ev=>{const {id,...data}=ev;return chain(id,()=>col.doc(id).set(data))},
+    del:id=>chain(id,()=>col.doc(id).delete())
+  };
+  col.onSnapshot(snap=>{
+    events=snap.docs.map(d=>({...d.data(),id:d.id}));
+    $('status').textContent='Changes save automatically.';
+    if(!drag)render();
+  },()=>{$('status').textContent='Could not load your events. Reopen the page.'});
+}
+start();
+</script>
+</body>
+</html>
